@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leonida Wire</title>
+<meta name="description" content="GTA 6 news, PC port progress, and rumors, checked automatically.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leonida Wire">
+<meta name="theme-color" content="#3B2A6B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EEF4F6; --surface:#FFFFFF; --ink:#1C1530; --muted:#5A5470; --line:#D6DDE4;
+  --pink:#D92A63; --sun:#E8892E; --teal:#0F7F80;
+  --sky-top:#3B2A6B; --sky-mid:#B8285E; --sky-low:#F08A4B;
+  --on-hero:#FFF6EE; --track:rgba(255,246,238,.22); --fill-a:#FFD27A; --fill-b:#FF8A5B;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#140D26; --surface:#1F1638; --ink:#F7EEF5; --muted:#B4A9CC; --line:#362A57;
+    --pink:#FF5C8F; --sun:#FFB566; --teal:#3FC9C2;
+    --sky-top:#0C0820; --sky-mid:#7E1C4C; --sky-low:#C8622A;
+    --on-hero:#FFF6EE; --track:rgba(255,246,238,.16); --fill-a:#FFD27A; --fill-b:#FF8A5B;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;font-size:16px;line-height:1.55;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:4px}
+
+/* hero: the PC port bar is the whole point */
+.hero{color:var(--on-hero);background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 70%,var(--sky-low) 100%);
+  padding:calc(24px + env(safe-area-inset-top)) 24px 40px}
+.wrap{max-width:920px;margin:0 auto}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:22px;letter-spacing:.02em}
+.brand span{font-size:14px;opacity:.85}
+.port{margin-top:48px}
+.port h1{font-size:16px;font-weight:600;opacity:.85}
+.stage{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:clamp(46px,10vw,104px);line-height:.92;margin-top:6px;max-width:12ch}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:32px}
+.seg{height:22px;border-radius:4px;background:var(--track);position:relative;overflow:hidden}
+.seg.on{background:linear-gradient(90deg,var(--fill-a),var(--fill-b))}
+.seg.now::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sweep 2.6s ease-in-out infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px;font-size:13px;font-weight:600}
+.steps li{list-style:none;opacity:.6}
+.steps li.on{opacity:1}
+.evidence{margin-top:22px;font-size:15px;max-width:62ch;opacity:.95}
+.evidence a{text-underline-offset:3px;font-weight:600}
+
+/* status strip */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}
+.facts h2{font-size:14px;font-weight:600;color:var(--muted)}
+.facts p{font-size:18px;font-weight:600;line-height:1.3;margin-top:2px}
+
+main{padding:0 24px 80px}
+.feed-head{display:flex;flex-wrap:wrap;gap:6px;margin:32px 0 8px}
+.tab{font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:14px;color:var(--muted);min-height:22px}
+
+.story{display:grid;grid-template-columns:6px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.story .rail{border-radius:3px;background:var(--teal)}
+.story[data-cred="reported"] .rail{background:var(--sun)}
+.story[data-cred="rumor"] .rail{background:var(--pink)}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.cred{font-weight:700;color:var(--teal)}
+.story[data-cred="reported"] .cred{color:var(--sun)}
+.story[data-cred="rumor"] .cred{color:var(--pink)}
+.pill{font-weight:700;font-size:12px;border-radius:999px;padding:1px 9px;color:var(--bg);background:var(--ink)}
+.pill.new{background:var(--pink)}
+.story h3{font-size:20px;line-height:1.3;margin:6px 0;font-weight:700;max-width:60ch}
+.story h3 a{text-decoration:none}
+.story h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.story p{max-width:68ch}
+.empty{padding:32px 0;color:var(--muted);max-width:56ch}
+
+footer{margin-top:40px;font-size:14px;color:var(--muted);max-width:68ch}
+footer p+p{margin-top:10px}
+footer b.c{color:var(--teal)} footer b.r{color:var(--sun)} footer b.u{color:var(--pink)}
+
+@media (max-width:640px){
+  .facts{grid-template-columns:1fr;gap:12px}
+  .steps{font-size:11px}
+  .port{margin-top:32px}
+}
+@media (prefers-reduced-motion:reduce){ .seg.now::after{animation:none} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><b>Leonida Wire</b><span id="checked">Loading…</span></div>
+    <section class="port" aria-label="PC port progress">
+      <h1>GTA 6 on PC</h1>
+      <p class="stage" id="stage">Loading</p>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"></div>
+      <ol class="steps" id="steps"></ol>
+      <p class="evidence" id="evidence"></p>
+    </section>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="facts" aria-label="Current status">
+    <div><h2>Console release</h2><p id="f-release">–</p></div>
+    <div><h2>Platforms</h2><p id="f-platforms">–</p></div>
+    <div><h2>PC status</h2><p id="f-pc">–</p></div>
+  </section>
+
+  <div class="feed-head" role="group" aria-label="Filter stories">
+    <button class="tab" data-f="all" aria-pressed="true">All</button>
+    <button class="tab" data-f="big" aria-pressed="false">Big news</button>
+    <button class="tab" data-f="official" aria-pressed="false">Official</button>
+    <button class="tab" data-f="pc" aria-pressed="false">PC port</button>
+    <button class="tab" data-f="rumor" aria-pressed="false">Rumors</button>
+  </div>
+  <p class="note" id="note" aria-live="polite"></p>
+  <div id="feed"></div>
+
+  <footer>
+    <p>News is checked automatically every two hours, and this page updates itself while it's open. Really big stories are sent to your phone.</p>
+    <p>Stories are tagged by how solid they are. <b class="c">Confirmed</b> means Rockstar or Take-Two said it officially. <b class="r">Reported</b> means a news outlet is reporting it. <b class="u">Rumor</b> means leaks, insiders, or unverified claims. Rumors never send phone alerts.</p>
+    <p>The PC bar moves on milestones, not a percentage, because nobody outside Rockstar can measure how far along a port is. It only moves past “Signs of a PC version” when Rockstar or Take-Two confirms something.</p>
+  </footer>
+</main>
+
+<script>
+const STAGES = [
+  ["No PC version announced","No word"],
+  ["Signs of a PC version","Signs"],
+  ["PC version officially announced","Announced"],
+  ["PC release date set","Dated"],
+  ["Out on PC","Out on PC"]
+];
+const CRED = {confirmed:"Confirmed", reported:"Reported", rumor:"Rumor"};
+const LANE = {official:"Official", pc:"PC port", rumor:"Rumors"};
+const $ = id => document.getElementById(id);
+let data = null, filter = "all";
+
+const lastVisit = Number(localStorage.getItem("lw-last-visit") || 0);
+addEventListener("pagehide", () => localStorage.setItem("lw-last-visit", Math.floor(Date.now()/1000)));
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ago(sec){
+  const m = Math.round((Date.now()/1000 - sec)/60);
+  if(m < 2) return "just now";
+  if(m < 60) return m + " min ago";
+  const h = Math.round(m/60);
+  if(h < 48) return h + (h === 1 ? " hour ago" : " hours ago");
+  return Math.round(h/24) + " days ago";
+}
+const fmtDate = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? d : t.toLocaleDateString(undefined,{month:"short",day:"numeric"}); };
+
+function renderPort(){
+  const s = Math.max(0, Math.min(4, data.pc_stage || 0));
+  $("stage").textContent = STAGES[s][0];
+  $("bar").setAttribute("aria-valuenow", s);
+  $("bar").setAttribute("aria-valuetext", STAGES[s][0]);
+  $("bar").innerHTML = STAGES.map((_, i) => `<div class="seg ${i <= s ? "on" : ""} ${i === s && s < 4 ? "now" : ""}"></div>`).join("");
+  $("steps").innerHTML = STAGES.map((st, i) => `<li class="${i <= s ? "on" : ""}">${st[1]}</li>`).join("");
+  const ev = data.pc_evidence;
+  $("evidence").innerHTML = ev
+    ? `Latest milestone ${data.pc_stage_updated ? ago(data.pc_stage_updated) : ""}: <a href="${esc(ev.url)}" target="_blank" rel="noopener">${esc(ev.title)}</a>${ev.source ? ", " + esc(ev.source) : ""}`
+    : "Rockstar hasn't confirmed anything about a PC version yet. You'll get a phone alert the moment the bar moves.";
+}
+
+function renderFacts(){
+  const st = data.status || {};
+  $("f-release").textContent = st.release || "Waiting for first check";
+  $("f-platforms").textContent = st.platforms || "–";
+  $("f-pc").textContent = st.pc || "–";
+  $("checked").textContent = data.last_checked ? "Checked " + ago(data.last_checked) : "Waiting for first check";
+}
+
+function renderFeed(){
+  const items = (data.items || []).filter(i =>
+    filter === "all" ? true : filter === "big" ? i.importance >= 4 : i.lane === filter);
+  const newCount = (data.items || []).filter(i => lastVisit && i.found > lastVisit).length;
+  $("note").textContent = newCount ? `${newCount} new since your last visit.` : "";
+  $("feed").innerHTML = items.length ? items.map(i => `
+    <article class="story" data-cred="${esc(i.credibility)}">
+      <div class="rail" aria-hidden="true"></div>
+      <div>
+        <div class="meta">
+          <span class="cred">${CRED[i.credibility] || "Rumor"}</span>
+          <span>${LANE[i.lane] || ""}</span>
+          <span>${esc(i.source)}</span>
+          <span>${esc(fmtDate(i.date))}</span>
+          ${i.importance >= 5 ? '<span class="pill">Huge</span>' : i.importance === 4 ? '<span class="pill">Big</span>' : ""}
+          ${lastVisit && i.found > lastVisit ? '<span class="pill new">New</span>' : ""}
+        </div>
+        <h3><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a></h3>
+        ${i.summary ? `<p>${esc(i.summary)}</p>` : ""}
+      </div>
+    </article>`).join("")
+    : `<p class="empty">${data.last_checked ? "Nothing in this section yet. It fills in as stories come out." : "The first news check hasn't run yet. Run it from your repository's Actions tab, or wait up to two hours."}</p>`;
+}
+
+async function load(){
+  try{
+    const r = await fetch("data.json?t=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error("status " + r.status);
+    data = await r.json();
+    renderPort(); renderFacts(); renderFeed();
+  }catch(e){
+    $("note").textContent = "Couldn't load the latest news. Check your connection; the page will retry in a few minutes.";
+    if(!data){ $("stage").textContent = "Offline"; }
+  }
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  filter = t.dataset.f;
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-pressed", x === t ? "true" : "false"));
+  renderFeed();
+}));
+document.addEventListener("visibilitychange", () => { if(!document.hidden) load(); });
+setInterval(load, 5 * 60 * 1000);
+setInterval(() => data && renderFacts(), 60 * 1000);
+load();
+
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
